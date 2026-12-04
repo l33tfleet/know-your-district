@@ -7,6 +7,7 @@ from markupsafe import Markup
 
 from app.boundary_store import load_boundaries
 from app.copy import geography_name, section_copy
+from app.district_places import places_markup, places_source, published_places
 from app.facts import acs_config
 from app.page_state import PageState
 from app.svg import render_svg
@@ -22,6 +23,7 @@ def context(state: PageState) -> dict[str, object]:
         return re.sub(r"\bHawaii\b", wording["hawaii"], credit)
 
     heading = geography_name(state.district.fact_key)
+    places = published_places()[state.district.fact_key]
     boundary = load_boundaries().district(state.district.fact_key)
     credits = list(
         dict.fromkeys(
@@ -51,4 +53,7 @@ def context(state: PageState) -> dict[str, object]:
         if credits
         else "",
         "vintage_line": line.format(vintage=vintage, plan=plan),
+        # Trusted markup: the loader escapes every name and copy string (#425).
+        "places_line": places_markup(places),
+        "places_source": places_source(places),
     }
