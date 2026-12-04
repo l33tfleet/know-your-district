@@ -125,7 +125,9 @@ code {
   vertical-align: top;
 }
 
-.boundary-source {
+/* #425: the places citation reads like the boundary credit. */
+.boundary-source,
+.places-source {
   display: block;
   font-size: var(--size-tiny);
   color: var(--color-muted);
@@ -141,10 +143,17 @@ code {
   margin: 0 0 var(--headline-space);
 }
 
+/* #425: the places line sits under the title in the vintage line's type. */
+.places-line,
 .vintage-line {
   margin: 0 0 var(--headline-space);
   font-size: var(--size-small);
   color: var(--color-muted);
+}
+
+/* #425: a place name is marked as a geography field but reads as plain text. */
+.place-name {
+  font: inherit;
 }
 
 /* figures */
@@ -392,6 +401,7 @@ p.reading + p.reading {
     --headline-table-gap: var(--headline-print-table-gap);
   }
 
+  .brief-headline .places-line,
   .brief-headline .vintage-line {
     font-size: var(--headline-print-source-size);
     margin: 0;
@@ -413,9 +423,30 @@ p.reading + p.reading {
     grid-row: 1;
   }
 
-  .headline-copy .vintage-line {
+  /* #425: the places line is its own row under the title; the vintage line follows. */
+  .headline-copy .places-line {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .headline-copy .vintage-line {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  /* #425: the full places citation stays on screen; paper keeps the sentence. */
+  .places-source {
+    display: none;
+  }
+
+  /* #425: room for the places row. The case box prints at half its screen padding and
+     figure readings drop the paragraph margin; the figure boxes keep their geometry (#283). */
+  .case {
+    padding: calc(var(--figure-space) / 2) 0;
+  }
+
+  .brief .figure p.reading {
+    margin: 0;
   }
 
   .boundary-source {

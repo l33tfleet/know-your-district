@@ -81,6 +81,17 @@ sections:
     vintage_line: >-
       U.S. Census Bureau, American Community Survey 5-year estimates, {vintage}.
       District lines from the {plan} plan.
+    # The places line (#425): Census places with residents in the district, from
+    # data/district_places.tsv. "part of" marks a place where at most half of its
+    # residents live in the district; docs/data.md states the thresholds.
+    places_line: "Includes {places}."
+    places_part: "part of {name}"
+    places_join: ", "
+    places_last: " and "
+    # {table} is the Census block file, {vintage} the census year, {plan} the plan year.
+    places_source: >-
+      Places: U.S. Census Bureau, {vintage} Census block counts (POP20), table {table},
+      summed by Census place and {plan} plan district. Counts, so no margin of error.
 
   figures:
     heading: Who lives here
