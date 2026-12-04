@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from playwright.sync_api import Page
 from pydantic import ValidationError
 
+from app import district_places
 from app.district_places import (
     MAPPING_PATH,
     PlaceShare,
@@ -324,3 +325,41 @@ def test_longest_places_line_still_prints_one_letter_page(
     overflow = page.evaluate("document.body.scrollHeight") - height
     print(f"{path}{variant}: {pages} page(s), overflow {overflow}px")
     assert pages == 1, f"{path}{variant}: {pages} pages, {overflow}px over Letter"
+
+
+# --- the citation follows its record --------------------------------------------------------
+
+OTHER_TABLE = "tl_2030_15_tabblock30"
+OTHER_SOURCE = f"https://www2.census.gov/geo/tiger/TIGER2030/TABBLOCK30/{OTHER_TABLE}.zip"
+OTHER_WORDS = (OTHER_TABLE, "2030 Census", "POP30", "2032 plan")
+
+
+def _other_record(tmp_path: Path) -> Path:
+    """A valid crosswalk from a different block file, census year and plan."""
+    other = {"block_source": OTHER_SOURCE, "pop_vintage": "2030", "plan": "2032"}
+    return _write(tmp_path / "other.tsv", [r | other for r in _published()])
+
+
+def test_citation_follows_a_second_record(tmp_path: Path) -> None:
+    rows = load_places(_other_record(tmp_path))["house:15:043:2022"]
+    source = text(str(places_source(rows)))
+    for words in OTHER_WORDS:
+        assert words in source, words
+    for stale in (TABLE, "2020", "POP20", "2022 plan"):
+        assert stale not in source, stale
+
+
+def test_rendered_citation_follows_a_second_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(district_places, "MAPPING_PATH", _other_record(tmp_path))
+    district_places.published_places.cache_clear()
+    try:
+        with TestClient(app) as client:
+            html = client.get("/brief/house/43").text
+    finally:
+        district_places.published_places.cache_clear()
+    source = text(SOURCE_SPAN.findall(PLACES_P.findall(html)[0])[0])
+    for words in OTHER_WORDS:
+        assert words in source, words
+    assert TABLE not in source and "2022 plan" not in source

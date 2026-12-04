@@ -125,5 +125,9 @@ def places_source(rows: Sequence[PlaceShare]) -> Markup:
         Path(urlparse(row.block_source).path).stem
     )
     return Markup(escape(section_copy("headline")["places_source"])).format(
-        table=table, vintage=row.pop_vintage, plan=row.plan
+        table=table,
+        # TIGER/Line names the block population field after the census year: 2020 → POP20.
+        field=f"POP{row.pop_vintage[-2:]}",
+        vintage=row.pop_vintage,
+        plan=row.plan,
     )

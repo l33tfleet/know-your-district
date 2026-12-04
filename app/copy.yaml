@@ -88,9 +88,10 @@ sections:
     places_part: "part of {name}"
     places_join: ", "
     places_last: " and "
-    # {table} is the Census block file, {vintage} the census year, {plan} the plan year.
+    # {table} is the Census block file, {field} its population field, {vintage} the census
+    # year, {plan} the plan year; all four come from the crosswalk record.
     places_source: >-
-      Places: U.S. Census Bureau, {vintage} Census block counts (POP20), table {table},
+      Places: U.S. Census Bureau, {vintage} Census block counts ({field}), table {table},
       summed by Census place and {plan} plan district. Counts, so no margin of error.
 
   figures:
